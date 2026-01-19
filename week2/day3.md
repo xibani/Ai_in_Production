@@ -12,6 +12,30 @@ Remember to change the region back to your local region when looking at other AW
 
 Thank you to Andy C (again) for making this important point!
 
+## Another important heads up:
+
+## Bedrock, model names, regions and inference profiles - please read
+
+During this project, we will use Bedrock model ids like this:  
+`amazon.nova-lite-v1:0`
+
+Depending on which region you're running in, and the Bedrock region, this might give you an error. You might find that you need to use something called an "inference profile", particularly if your default region is different to the Bedrock region. It's an easy change: you just change your Bedrock model id to have a prefix like this:
+
+`us.amazon.nova-lite-v1:0`  
+or
+`eu.amazon.nova-lite-v1:0`  
+(people in AP should be fine to use either)
+
+So if you have a Bedrock error, please try adding the "us." or "eu." prefix! Thank you to Susan M. for pointing this out.
+
+AND there's one additional technicality associated with this! This is quite a bore, but when you use these "inference profiles", you need to ensure that you have permission to access the model in all the related Bedrock Regions, from the Bedrock screens that we cover today.
+
+So if you choose `us.amazon.nova-lite-v1:0` then you need permission to access Nova models in each of: us-east-1, us-east-2, us-west-2
+
+And if you choose `eu.amazon.nova-lite-v1:0` then you need permission to access Nova models in each of: eu-central-1, eu-north-1, eu-west-1, eu-west-3
+
+Phew! If you don't request the relevant Bedrock regions, then you may see a permissions error at some point, and you'd need to come to Bedrock in the console and fix this. Quite tiresome!
+
 ## What You'll Learn Today
 
 - **AWS Bedrock fundamentals** - Amazon's managed AI service
@@ -71,6 +95,9 @@ Your TwinAccess group now has these policies:
 - IAMReadOnlyAccess
 - **AmazonBedrockFullAccess** (new!)
 - **CloudWatchFullAccess** (new!)
+- **AmazonDynamoDBFullAccess** (VERY new!)
+
+That last entry was a catch by student Andy C (thanks once again Andy) - without this, you may get a permissions error in Day 5.
 
 ### Step 3: Sign Back In as IAM User
 
@@ -187,6 +214,7 @@ bedrock_client = boto3.client(
 # - amazon.nova-micro-v1:0  (fastest, cheapest)
 # - amazon.nova-lite-v1:0   (balanced - default)
 # - amazon.nova-pro-v1:0    (most capable, higher cost)
+# Remember the Heads up: you might need to add us. or eu. prefix to the below model id
 BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "amazon.nova-lite-v1:0")
 
 # Memory storage configuration
@@ -400,13 +428,13 @@ if __name__ == "__main__":
 4. Click **Edit**
 5. Add these new variables:
    - Key: `DEFAULT_AWS_REGION` | Value: `us-east-1` (or your region)
-   - Key: `BEDROCK_MODEL_ID` | Value: `amazon.nova-lite-v1:0`
+   - Key: `BEDROCK_MODEL_ID` | Value: `amazon.nova-lite-v1:0` and remember that this might need a "us." or "eu." prefix if you get a Bedrock error  
 6. You can now remove `OPENAI_API_KEY` since we're not using it
 7. Click **Save**
 
 ### Model ID Options
 
-You can change `BEDROCK_MODEL_ID` to any of these:
+You can change `BEDROCK_MODEL_ID` to any of these, and you might need to add the "us." or "eu." prefix, as described in the Heads Up at the top:  
 - `amazon.nova-micro-v1:0` - Fastest and cheapest
 - `amazon.nova-lite-v1:0` - Balanced (recommended)
 - `amazon.nova-pro-v1:0` - Most capable but more expensive
@@ -539,11 +567,7 @@ Wait for the update to complete. You should see output with `"LastUpdateStatus":
 
 ### Step 1: Test via API Gateway
 
-Test your API directly with curl:
-
-```bash
-curl https://YOUR-API-ID.execute-api.us-east-1.amazonaws.com/health
-```
+Test your API directly in the browser: https://YOUR-API-ID.execute-api.us-east-1.amazonaws.com/health
 
 You should see the Bedrock model in the response.
 
@@ -551,8 +575,10 @@ You should see the Bedrock model in the response.
 
 1. Visit your CloudFront URL: `https://YOUR-DISTRIBUTION.cloudfront.net`
 2. Start a conversation with your twin
-3. Test that the chat is working properly
+3. Test that the chat is working properly - if you get a reply "Sorry, I encountered an error. Please try again" then see below.  
 4. Verify that responses are coming through successfully
+
+If your twin replies "Sorry, I encountered an error. Please try again" then you may be receiving an error from the server. See the Browser's Javascript Console and you'll probably see a 500 error from the server. If it's a Bedrock error, then try adding the "us." or "eu." prefix to the model name, like us.amazon.nova-lite-v1:0  or eu.amazon.nova-lite-v1:0.
 
 ## Part 7: CloudWatch Monitoring
 

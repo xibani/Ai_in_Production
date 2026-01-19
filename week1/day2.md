@@ -28,8 +28,9 @@ A **Business Idea Generator** - an AI-powered SaaS application that:
 3. Navigate to your projects folder (or wherever you want to create the project)
 4. Create a new Next.js project with TypeScript:
 
+
 ```bash
-npx create-next-app@latest saas --typescript
+npx create-next-app saas --typescript
 ```
 
 When prompted, respond to each question:

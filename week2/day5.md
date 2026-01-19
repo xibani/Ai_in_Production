@@ -300,7 +300,7 @@ output "dynamodb_table_name" {
 }
 ```
 
-### Step 2: Create Backend Resources
+### Step 2: Create Backend Resources - note 1 line is different for Mac/Linux or PC:
 
 ```bash
 cd terraform
@@ -311,8 +311,12 @@ terraform workspace select default
 # Initialize Terraform
 terraform init
 
-# Apply just the backend resources (one line - copy and paste this entire command)
+# Apply just the backend resources (one line - copy and paste this entire command - different for Mac/Linux and PC)
+
+# Mac/Linux version:
 terraform apply -target=aws_s3_bucket.terraform_state -target=aws_s3_bucket_versioning.terraform_state -target=aws_s3_bucket_server_side_encryption_configuration.terraform_state -target=aws_s3_bucket_public_access_block.terraform_state -target=aws_dynamodb_table.terraform_locks
+# PC version
+terraform apply --% -target="aws_s3_bucket.terraform_state" -target="aws_s3_bucket_versioning.terraform_state" -target="aws_s3_bucket_server_side_encryption_configuration.terraform_state" -target="aws_s3_bucket_public_access_block.terraform_state" -target="aws_dynamodb_table.terraform_locks"
 
 # Verify the resources were created
 terraform output
@@ -758,7 +762,8 @@ Now you need to apply the resources. The command differs depending on whether th
 If the grep/Select-String command above found nothing, the OIDC provider doesn't exist yet. Create it along with the IAM role:
 
 **⚠️ IMPORTANT**: Replace `YOUR_GITHUB_USERNAME` with your actual GitHub username.
-For example: if your GitHub username is 'johndoe', use: `johndoe/digital-twin`
+For example: if your GitHub username is 'johndoe', use: `johndoe/digital-twin`  
+**NOTE** Do not put a URL here - it should just be the Github username, not with "https://github.com/" at the front, or you will get cryptic errors!
 
 **Mac/Linux:**
 ```bash
@@ -769,7 +774,7 @@ terraform apply -target=aws_iam_openid_connect_provider.github -target=aws_iam_r
 **Windows (PowerShell):**
 ```powershell
 # Apply ALL resources including OIDC provider (this is one long command - copy and paste it all)
-terraform apply -target=aws_iam_openid_connect_provider.github -target=aws_iam_role.github_actions -target=aws_iam_role_policy_attachment.github_lambda -target=aws_iam_role_policy_attachment.github_s3 -target=aws_iam_role_policy_attachment.github_apigateway -target=aws_iam_role_policy_attachment.github_cloudfront -target=aws_iam_role_policy_attachment.github_iam_read -target=aws_iam_role_policy_attachment.github_bedrock -target=aws_iam_role_policy_attachment.github_dynamodb -target=aws_iam_role_policy_attachment.github_acm -target=aws_iam_role_policy_attachment.github_route53 -target=aws_iam_role_policy.github_additional -var="github_repository=YOUR_GITHUB_USERNAME/digital-twin"
+terraform apply -target="aws_iam_openid_connect_provider.github" -target="aws_iam_role.github_actions" -target="aws_iam_role_policy_attachment.github_lambda" -target="aws_iam_role_policy_attachment.github_s3" -target="aws_iam_role_policy_attachment.github_apigateway" -target="aws_iam_role_policy_attachment.github_cloudfront" -target="aws_iam_role_policy_attachment.github_iam_read" -target="aws_iam_role_policy_attachment.github_bedrock" -target="aws_iam_role_policy_attachment.github_dynamodb" -target="aws_iam_role_policy_attachment.github_acm" -target="aws_iam_role_policy_attachment.github_route53" -target="aws_iam_role_policy.github_additional" -var="github_repository=YOUR_GITHUB_USERNAME/digital-twin"
 ```
 
 #### Scenario B: OIDC Provider Already Exists (You Imported It)
@@ -789,7 +794,7 @@ terraform apply -target=aws_iam_role.github_actions -target=aws_iam_role_policy_
 **Windows (PowerShell):**
 ```powershell
 # Apply ONLY the IAM role and policies (NOT the OIDC provider) - one long command
-terraform apply -target=aws_iam_role.github_actions -target=aws_iam_role_policy_attachment.github_lambda -target=aws_iam_role_policy_attachment.github_s3 -target=aws_iam_role_policy_attachment.github_apigateway -target=aws_iam_role_policy_attachment.github_cloudfront -target=aws_iam_role_policy_attachment.github_iam_read -target=aws_iam_role_policy_attachment.github_bedrock -target=aws_iam_role_policy_attachment.github_dynamodb -target=aws_iam_role_policy_attachment.github_acm -target=aws_iam_role_policy_attachment.github_route53 -target=aws_iam_role_policy.github_additional -var="github_repository=YOUR_GITHUB_USERNAME/your-repo-name"
+terraform apply -target="aws_iam_role.github_actions" -target="aws_iam_role_policy_attachment.github_lambda" -target="aws_iam_role_policy_attachment.github_s3" -target="aws_iam_role_policy_attachment.github_apigateway" -target="aws_iam_role_policy_attachment.github_cloudfront" -target="aws_iam_role_policy_attachment.github_iam_read" -target="aws_iam_role_policy_attachment.github_bedrock" -target="aws_iam_role_policy_attachment.github_dynamodb" -target="aws_iam_role_policy_attachment.github_acm" -target="aws_iam_role_policy_attachment.github_route53" -target="aws_iam_role_policy.github_additional" -var="github_repository=myrepo/digital-twin"
 ```
 
 ### Get the Role ARN and Clean Up
